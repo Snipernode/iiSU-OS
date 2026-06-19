@@ -14,20 +14,21 @@ const panels = {
     title: "Direct archive lives here.",
     body: "Future announcements, feature videos, and creator spotlights can be archived inside the system."
   },
-  "controller-lab": {
-    kicker: "Controller Lab",
-    title: "Controller personality comes later.",
-    body: "Profiles, speaker effects, motion rules, and fall-detection jokes belong in this area."
+  setup: {
+    kicker: "Pop!_OS Setup",
+    title: "The host setup can install iiSU OS now.",
+    body: "Run scripts/setup-popos-host.sh on the Pop!_OS machine to install the shell, the Windows compatibility stack, and the kiosk autologin path."
   },
   settings: {
     kicker: "Settings",
-    title: "System settings are not wired yet.",
-    body: "The kiosk build will eventually expose Wi-Fi, Bluetooth, display, storage, updates, and power options."
+    title: "System settings are starting to land.",
+    body: "Wi-Fi, Bluetooth, display, storage, updates, and power controls still need real back-end wiring, but the Pop!_OS host setup path is now the default install flow."
   }
 };
 
 const clock = document.querySelector("#clock");
 const tiles = Array.from(document.querySelectorAll(".tile"));
+const heroAction = document.querySelector("#hero-action");
 const panelKicker = document.querySelector("#panel-kicker");
 const panelTitle = document.querySelector("#panel-title");
 const panelBody = document.querySelector("#panel-body");
@@ -64,6 +65,10 @@ function moveFocus(direction) {
 
 for (const tile of tiles) {
   tile.addEventListener("click", () => showPanel(tile.dataset.panel));
+}
+
+if (heroAction) {
+  heroAction.addEventListener("click", () => showPanel("setup"));
 }
 
 window.addEventListener("keydown", (event) => {

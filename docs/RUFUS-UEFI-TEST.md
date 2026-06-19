@@ -1,19 +1,22 @@
-# Rufus UEFI Test Plan
+# Legacy Rufus UEFI Test Plan
 
-iiSU OS now has an early live-build ISO path.
+This checklist belongs to the older Debian live-media path. It is not the
+default setup flow for this Pop!_OS branch.
 
-Use this checklist after building `dist/iisu-os-lite-amd64-trixie.iso`.
+iiSU OS now has an early live-build ISO path and a raw USB disk image path.
+
+Use this checklist after building `dist/iisu-os-lite-amd64-trixie-usb.img`.
 
 ## Rufus Settings
 
 Recommended first test:
 
-- Boot selection: iiSU OS ISO/image
+- Boot selection: `dist/iisu-os-lite-amd64-trixie-usb.img`
 - Partition scheme: GPT
 - Target system: UEFI, non-CSM
 - File system: FAT32 if Rufus allows it
 - Cluster size: default
-- Image mode: DD mode is preferred for current test builds. If Rufus shows NTFS for ISO mode, cancel and use DD mode instead.
+- Image mode: DD/raw image mode. Do not use NTFS ISO mode for the Acer test.
 
 ## Acer AO1-431 Firmware Steps
 
@@ -22,10 +25,11 @@ Recommended first test:
 3. Insert the Rufus-created USB drive.
 4. Power on and press `F2` for firmware setup.
 5. Enable the `F12` boot menu if it is disabled.
-6. Disable Secure Boot for early iiSU OS test builds.
-7. Save and reboot.
-8. Press `F12`.
-9. Choose the USB entry that starts with `UEFI:`.
+6. If the firmware exposes a touchpad mode option, change it to `Basic`.
+7. Disable Secure Boot for early iiSU OS test builds.
+8. Save and reboot.
+9. Press `F12`.
+10. Choose the USB entry that starts with `UEFI:`.
 
 ## Pass Criteria
 
@@ -33,6 +37,7 @@ The UEFI smoke test passes if:
 
 - The firmware shows the USB as a UEFI boot option.
 - The bootloader starts without falling back to legacy BIOS/CSM.
+- The text live menu appears.
 - The iiSU OS shell starts or the installer reaches its first screen.
 
 ## Fail Criteria

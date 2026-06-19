@@ -1,0 +1,5 @@
+# Flatpak applications for the Pop!_OS compatibility branch.
+
+com.usebottles.bottles
+com.heroicgameslauncher.hgl
+org.chromium.Chromium

@@ -1,0 +1,31 @@
+# Core package set for the Pop!_OS maximum-compatibility branch.
+# The bootstrap script filters out packages that are unavailable on the host
+# release before installing.
+
+curl
+flatpak
+libvulkan1
+vulkan-tools
+wine
+wine64
+wine32
+winetricks
+cabextract
+p7zip-full
+steam-installer
+lutris
+gamemode
+mangohud
+qemu-system-x86
+qemu-utils
+virt-manager
+ovmf
+swtpm
+virtiofsd
+libvirt-daemon-system
+libvirt-clients
+bridge-utils
+openbox
+xinit
+dbus-x11
+lxpolkit

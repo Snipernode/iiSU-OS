@@ -7,14 +7,28 @@ fi
 
 passwd -d iisu >/dev/null || true
 
-install -d /etc/systemd/system/graphical.target.wants
-ln -sf /etc/systemd/system/iisu-os-kiosk.service \
-  /etc/systemd/system/graphical.target.wants/iisu-os-kiosk.service
-
 install -d /etc/systemd/system/getty@tty1.service.d
-cat >/etc/systemd/system/getty@tty1.service.d/iisu-os-disable-getty.conf <<'EOF'
-[Unit]
-ConditionPathExists=/run/iisu-os-disable-getty
+cat >/etc/systemd/system/getty@tty1.service.d/iisu-os-autologin.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin iisu --noclear %I $TERM
 EOF
 
+install -d /etc/sudoers.d
+cat >/etc/sudoers.d/iisu-live-installer <<'EOF'
+Defaults:iisu env_keep += "DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY XDG_RUNTIME_DIR"
+iisu ALL=(root) NOPASSWD: /usr/local/bin/iisu-os-installer, /usr/sbin/gparted, /usr/sbin/poweroff, /usr/sbin/reboot, /usr/sbin/cfdisk
+EOF
+chmod 0440 /etc/sudoers.d/iisu-live-installer
+
 install -d -o iisu -g iisu /home/iisu/Desktop
+cat >/home/iisu/.bash_profile <<'EOF'
+if [[ -z "${DISPLAY:-}" ]] && [[ "$(tty)" == "/dev/tty1" ]]; then
+  if [[ -x /usr/local/bin/iisu-live-console-menu ]] && [[ -d /run/live/medium || -d /lib/live/mount/medium ]]; then
+    exec /usr/local/bin/iisu-live-console-menu
+  fi
+
+  startx /usr/local/bin/iisu-os-session
+fi
+EOF
+chown iisu:iisu /home/iisu/.bash_profile

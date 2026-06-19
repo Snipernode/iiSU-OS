@@ -1,17 +1,11 @@
 # Windows EXE Support
 
-iiSU OS Lite supports Windows `.exe` files through Wine.
+This branch supports Windows payloads through a layered compatibility model.
 
-This is not CPU emulation. On the Acer AO1-431 class hardware, Wine runs x86-64 Windows code on the same x86-64 CPU and provides a Windows API compatibility layer.
-
-## What Works In This Milestone
-
-- 64-bit Windows `.exe` files.
-- Lightweight tools and older/low-end Windows games that work in Wine.
-- Launching from a stable OS command:
+The main launcher is:
 
 ```bash
-iisu-run-exe /path/to/program.exe
+/usr/local/bin/iisu-run-windows-app /path/to/program.exe
 ```
 
 The wrapper uses this Wine prefix by default:
@@ -22,15 +16,41 @@ The wrapper uses this Wine prefix by default:
 
 Set `IISU_WINEPREFIX` to use a different prefix.
 
-## What This Is Not
+## What The Wrapper Handles
 
-- It is not true Linux-native execution of Windows PE files.
-- It is not Windows.
-- It is not guaranteed compatibility for every `.exe`.
-- It does not currently include 32-bit Windows/i386 support.
+- `.exe`
+- `.bat`
+- `.cmd`
+- `.com`
+- `.msi`
 
-## 32-Bit EXE Support Later
+`.msi` files are launched with `msiexec /i`.
 
-Many older Windows games are 32-bit. Supporting them correctly requires adding Debian i386 multiarch packages such as `wine32:i386` during image build.
+## What It Does Not Pretend To Support
 
-That should be a separate milestone because it increases ISO size and can break package resolution if the live-build chroot is not configured carefully before package installation.
+- AppX and MSIX packages
+- kernel driver installers
+- anti-cheat workloads that still require real Windows
+- software that depends on a full Windows shell and service stack
+
+Those classes should go to the Windows VM fallback instead.
+
+## Wider Compatibility Stack
+
+The full host setup includes:
+
+- Wine and Winetricks
+- Wine32 where the host release makes it available
+- Bottles
+- Heroic
+- Steam
+- Lutris
+- KVM/libvirt/OVMF for the Windows VM path
+
+## Important Constraint
+
+This is not native Linux execution of Windows programs.
+
+It is a compatibility stack plus a Windows fallback path. That is the practical
+way to target broad Windows 10 and newer application coverage on a Linux host
+without making false promises about unsupported software classes.

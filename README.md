@@ -1,95 +1,82 @@
 # iiSU OS
 
-iiSU OS is a community-made console-style operating system project for low-end PCs.
+iiSU OS is a community-made console-style operating system project.
 
-The goal is simple: turn a small laptop or mini PC into a dedicated game-first machine that boots straight into an iiSU-style shell instead of a normal desktop.
+On this branch, the project is a standalone Pop!_OS host path focused on two
+things:
+
+- booting straight into the iiSU shell
+- running as many Windows applications and games as Linux can realistically support
 
 ## Important Notice
 
 iiSU OS is not the original iiSU Android frontend.
 
-This project is not made by the original iiSU team, does not represent them, and does not announce features for iiSU itself. It is a separate community OS project inspired by the idea of a clean, controller-friendly gaming interface.
+This project is not made by the original iiSU team, does not represent them,
+and does not announce features for iiSU itself. It is a separate community OS
+project inspired by the idea of a clean, controller-friendly gaming interface.
 
-## What It Does Right Now
+## What This Branch Does
 
-- Boots into a full-screen iiSU OS shell.
-- Targets low-end x86-64 PCs like the Acer Aspire One AO1-431 / Cloudbook 14 class hardware.
-- Builds a Rufus-testable Debian-based ISO.
-- Supports UEFI boot with Secure Boot disabled.
-- Includes Wine support for 64-bit Windows `.exe` files.
+- Installs the iiSU shell on top of Pop!_OS.
+- Creates a dedicated `iisu` kiosk user with tty1 autologin.
+- Launches the shell from `/opt/iisu-os/shell/index.html`.
+- Installs a Windows compatibility stack built around Wine, Wine32, Bottles,
+  Heroic, Lutris, Steam, and a Windows VM fallback.
+- Exposes `/usr/local/bin/iisu-run-windows-app` for local Windows payloads.
 - Keeps games, ROMs, BIOS files, and user content out of the repo.
+
+## Quick Start
+
+Run this on the Pop!_OS machine:
+
+```bash
+sudo bash scripts/setup-popos-host.sh
+```
+
+That setup path installs the compatibility stack, installs the shell, and wires
+autologin on tty1.
+
+## Windows Compatibility Model
+
+This branch does not claim Linux can run every Windows 10 and newer
+application directly.
+
+The supported strategy is:
+
+- direct Wine execution for normal `.exe` and `.msi` payloads
+- managed prefixes and storefront tooling through Bottles, Heroic, Lutris, and Steam
+- a Windows VM fallback for MSIX/AppX packages, driver installers, anti-cheat,
+  DRM-heavy software, and apps that need real Windows services
 
 ## Target Hardware
 
-The first target machine is:
+The original low-end target is still:
 
 - Acer Aspire One AO1-431 / Cloudbook 14 class hardware
 - Intel Celeron N3050 or similar
 - 2 GB RAM
 - 32 GB or 64 GB eMMC storage
-- 1366x768 display
 
-Other x86-64 PCs may work, but this project is being shaped around lightweight hardware first.
-
-## Try It On A USB Drive
-
-Build the ISO from Windows with WSL installed:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\build-iso-wsl.ps1
-```
-
-The ISO will be created at:
-
-```text
-dist/iisu-os-lite-amd64-trixie.iso
-```
-
-Use Rufus with:
-
-- Boot selection: the iiSU OS ISO
-- Partition scheme: GPT
-- Target system: UEFI, non-CSM
-- File system: FAT32 if available
-- Image mode: ISO mode first, DD mode only if ISO mode fails
-
-On the Acer, disable Secure Boot, enable the `F12` boot menu, then choose the USB option that starts with `UEFI:`.
-
-## Windows EXE Support
-
-iiSU OS runs Windows `.exe` files through Wine:
-
-```bash
-iisu-run-exe /path/to/program.exe
-```
-
-This is not CPU emulation. Wine runs x86-64 Windows programs on the same x86-64 processor through a Windows compatibility layer.
-
-Current limitation: this build targets 64-bit Windows `.exe` files. Many older 32-bit games need Wine32/i386 multiarch support, which is planned as a later milestone.
+Other x86-64 PCs may work better than that hardware, especially for modern
+Windows applications and VM use.
 
 ## What Is Not Included
 
 - No games.
 - No ROMs.
 - No BIOS files.
-- No Steam account setup.
+- No guarantee that every Windows application will run through Linux alone.
 - No Secure Boot signing yet.
-- No guarantee that every Windows `.exe` works.
-
-## Project Status
-
-This is an early iiSU OS Lite prototype. It is not ready to replace a daily-use operating system.
-
-The current milestone is to prove that a low-end PC can boot directly into a console-like shell, launch local content, and support a future game library interface.
 
 ## Useful Docs
 
-- [Image Build Notes](docs/IMAGE-BUILD.md)
-- [Rufus UEFI Test Plan](docs/RUFUS-UEFI-TEST.md)
+- [Pop!_OS Host Setup](docs/POP-OS-SETUP.md)
 - [Windows EXE Support](docs/WINDOWS-EXE-SUPPORT.md)
+- [Pop!_OS Windows Compatibility](docs/POP-OS-WINDOWS-COMPAT.md)
 - [Acer AO1-431 Hardware Notes](docs/HARDWARE-AO1-431.md)
-- [Legal Notice](docs/LEGAL-NOTICE.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Legal Notice](docs/LEGAL-NOTICE.md)
 
 ## License
 

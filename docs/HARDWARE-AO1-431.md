@@ -11,6 +11,12 @@ Expected constraints:
 - 1366x768 display.
 - Limited internal storage.
 
+Known boot quirk on this hardware family:
+
+- Linux installers often need `noapic`, and sometimes `edd=off noapic`, to get past early live-boot black screens.
+- If that still is not enough, a fail-safe GRUB entry now adds `nomodeset pci=nomsi nolapic nosmp` and blacklists `iwlwifi`/`iwlmvm` so the system can try a text-only boot without the Intel Wi-Fi driver.
+- BIOS touchpad mode may need to be changed from advanced/I2C mode to `Basic`.
+
 ## Practical Rules
 
 - Prefer lightweight Linux packages.
@@ -21,6 +27,5 @@ Expected constraints:
 
 ## Recommended Base
 
-Start with Debian stable minimal or Lubuntu minimal.
-
-Debian gives more control. Lubuntu gives a faster first install. The long-term image builder should target Debian because it is easier to automate cleanly.
+On this branch, start with Pop!_OS on x86-64 hardware and layer the iiSU shell
+plus the Windows compatibility stack on top of that host install.

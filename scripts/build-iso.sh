@@ -6,6 +6,7 @@ BUILD_ROOT="${IISU_OS_BUILD_ROOT:-/tmp/iisu-os-live-build}"
 OUTPUT_DIR="${REPO_ROOT}/dist"
 LIVE_CONFIG="${REPO_ROOT}/os/debian/live-build"
 ISO_NAME="iisu-os-lite-amd64-trixie.iso"
+USB_IMAGE_NAME="iisu-os-lite-amd64-trixie-usb.img"
 
 need_command() {
   local command_name="$1"
@@ -74,6 +75,50 @@ rebuild_iso_with_uefi() {
   mv "${uefi_iso}" "${BUILD_ROOT}/binary.iso"
 }
 
+build_usb_disk_image() {
+  local disk_image="${BUILD_ROOT}/${USB_IMAGE_NAME}"
+  local fat_image="${BUILD_ROOT}/usb-fat32.img"
+  local start_mib=4
+  local end_gap_mib=4
+  local binary_kib
+  local image_mib
+  local partition_mib
+
+  if [[ ! -f "binary/EFI/BOOT/BOOTX64.EFI" ]]; then
+    echo "Missing removable-media UEFI loader in live-build binary tree." >&2
+    exit 1
+  fi
+
+  if [[ ! -f "binary/live/filesystem.squashfs" ]]; then
+    echo "Missing live filesystem in live-build binary tree." >&2
+    exit 1
+  fi
+
+  binary_kib="$(du -sk binary | awk '{print $1}')"
+  image_mib=$((binary_kib / 1024 + 512))
+
+  if (( image_mib < 2048 )); then
+    image_mib=2048
+  fi
+
+  partition_mib=$((image_mib - start_mib - end_gap_mib))
+
+  rm -f "${disk_image}" "${fat_image}"
+  truncate -s "${partition_mib}M" "${fat_image}"
+  mkfs.vfat -F 32 -n IISU_OS "${fat_image}" >/dev/null
+
+  while IFS= read -r item; do
+    mcopy -s -i "${fat_image}" "${item}" ::/
+  done < <(find binary -mindepth 1 -maxdepth 1 -print)
+
+  truncate -s "${image_mib}M" "${disk_image}"
+  parted -s "${disk_image}" mklabel gpt
+  parted -s "${disk_image}" mkpart ESP fat32 "${start_mib}MiB" "$((image_mib - end_gap_mib))MiB"
+  parted -s "${disk_image}" set 1 esp on
+
+  dd if="${fat_image}" of="${disk_image}" bs=1M seek="${start_mib}" conv=notrunc status=none
+}
+
 case "${BUILD_ROOT}" in
   /tmp/iisu-os-live-build|/tmp/iisu-os-live-build/*) ;;
   *)
@@ -88,6 +133,7 @@ need_command grub-mkstandalone
 need_command mkfs.vfat
 need_command mmd
 need_command mcopy
+need_command parted
 
 rm -rf "${BUILD_ROOT}"
 mkdir -p "${BUILD_ROOT}" "${OUTPUT_DIR}"
@@ -103,6 +149,12 @@ install -m 0755 "${REPO_ROOT}/os/debian/iisu-os-session.sh" \
   "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-os-session"
 install -m 0755 "${REPO_ROOT}/os/debian/iisu-run-exe.sh" \
   "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-run-exe"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-live-menu.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-live-menu"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-live-console-menu.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-live-console-menu"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-os-installer.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-os-installer"
 
 find "${BUILD_ROOT}/auto" -type f -exec chmod 0755 {} +
 find "${BUILD_ROOT}/config/hooks" -type f -exec chmod 0755 {} +
@@ -112,15 +164,26 @@ cd "${BUILD_ROOT}"
 lb config
 lb build
 rebuild_iso_with_uefi
+build_usb_disk_image
 
 BUILT_ISO="$(find "${BUILD_ROOT}" -maxdepth 1 -type f -name '*.iso' | head -n 1)"
+BUILT_USB_IMAGE="${BUILD_ROOT}/${USB_IMAGE_NAME}"
 
 if [[ -z "${BUILT_ISO}" ]]; then
   echo "live-build finished without producing an ISO." >&2
   exit 1
 fi
 
+if [[ ! -f "${BUILT_USB_IMAGE}" ]]; then
+  echo "live-build finished without producing a USB disk image." >&2
+  exit 1
+fi
+
 cp "${BUILT_ISO}" "${OUTPUT_DIR}/${ISO_NAME}"
 sha256sum "${OUTPUT_DIR}/${ISO_NAME}" >"${OUTPUT_DIR}/${ISO_NAME}.sha256"
 
+cp "${BUILT_USB_IMAGE}" "${OUTPUT_DIR}/${USB_IMAGE_NAME}"
+sha256sum "${OUTPUT_DIR}/${USB_IMAGE_NAME}" >"${OUTPUT_DIR}/${USB_IMAGE_NAME}.sha256"
+
 echo "Built ${OUTPUT_DIR}/${ISO_NAME}"
+echo "Built ${OUTPUT_DIR}/${USB_IMAGE_NAME}"

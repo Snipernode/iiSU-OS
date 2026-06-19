@@ -4,10 +4,12 @@
 sudo
 systemd
 dbus-user-session
+dbus-x11
 xorg
 xinit
 openbox
 chromium
+lxpolkit
 wine
 wine64
 pulseaudio
