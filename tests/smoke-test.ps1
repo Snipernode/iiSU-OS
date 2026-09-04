@@ -23,3 +23,9 @@ $quotedRepoRoot = "'" + $repoRootUnix.Replace("'", "'\''") + "'"
 if ($LASTEXITCODE -ne 0) {
     throw "Smoke test failed."
 }
+
+$null = [System.Management.Automation.Language.Parser]::ParseFile(
+    (Join-Path $repoRoot "scripts\build-popos-iso-wsl.ps1"),
+    [ref]$null,
+    [ref]$null
+)

@@ -25,6 +25,12 @@ fi
 INSTALL_DIR="$(target_path /opt/iisu-os)"
 SESSION_BIN="$(target_path /usr/local/bin/iisu-os-session)"
 EXE_RUNNER_BIN="$(target_path /usr/local/bin/iisu-run-exe)"
+UPDATE_CHECKER_BIN="$(target_path /usr/local/bin/iisu-check-update)"
+ACCOUNT_MANAGER_BIN="$(target_path /usr/local/bin/iisu-account)"
+ACCOUNT_UI_BIN="$(target_path /usr/local/bin/iisu-account-ui)"
+ACTIONS_BIN="$(target_path /usr/local/bin/iisu-actions)"
+FILES_BIN="$(target_path /usr/local/bin/iisu-files)"
+APPLICATIONS_DIR="$(target_path /usr/share/applications)"
 XSESSION_DIR="$(target_path /usr/share/xsessions)"
 SYSTEMD_GETTY_DIR="$(target_path /etc/systemd/system/getty@tty1.service.d)"
 HOME_DIR="$(target_path "/home/${IISU_USER}")"
@@ -45,8 +51,58 @@ cp -R "${REPO_ROOT}/shell/." "${INSTALL_DIR}/shell/"
 install -d "$(dirname "${SESSION_BIN}")"
 install -m 0755 "${REPO_ROOT}/os/debian/iisu-os-session.sh" "${SESSION_BIN}"
 install -m 0755 "${REPO_ROOT}/os/debian/iisu-run-exe.sh" "${EXE_RUNNER_BIN}"
+install -m 0755 "${REPO_ROOT}/os/pop-os/iisu-check-update.sh" "${UPDATE_CHECKER_BIN}"
+install -m 0755 "${REPO_ROOT}/os/pop-os/iisu-account.sh" "${ACCOUNT_MANAGER_BIN}"
+install -m 0755 "${REPO_ROOT}/os/pop-os/iisu-account-ui.sh" "${ACCOUNT_UI_BIN}"
+install -m 0755 "${REPO_ROOT}/os/pop-os/iisu-actions.sh" "${ACTIONS_BIN}"
+install -m 0755 "${REPO_ROOT}/os/pop-os/iisu-files.sh" "${FILES_BIN}"
+
+git_rev="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || true)"
+git_rev="${git_rev:-unknown}"
+git_date="$(git -C "${REPO_ROOT}" log -1 --format=%cs 2>/dev/null || true)"
+git_date="${git_date:-1970-01-01}"
+full_version="${git_date}-${git_rev}"
+
+install -d "${INSTALL_DIR}"
+cat >"${INSTALL_DIR}/version" <<EOF
+version=${full_version}
+repo=${REPO_ROOT}
+installed=$(date +%Y-%m-%dT%H:%M:%S%z)
+EOF
+
+sed \
+  -e "s|__IISU_VERSION__|${full_version}|g" \
+  -e "s|__IISU_INSTALLED_AT__|${REPO_ROOT}|g" \
+  "${REPO_ROOT}/shell/config.js.template" \
+  >"${INSTALL_DIR}/shell/config.js"
 install -d "${XSESSION_DIR}"
 install -m 0644 "${REPO_ROOT}/os/debian/iisu-os.desktop" "${XSESSION_DIR}/iisu-os.desktop"
+
+install -d "${APPLICATIONS_DIR}"
+install -m 0644 \
+  "${REPO_ROOT}/os/pop-os/iisu-account-microsoft.desktop" \
+  "${REPO_ROOT}/os/pop-os/iisu-account-google.desktop" \
+  "${REPO_ROOT}/os/pop-os/iisu-account-apple.desktop" \
+  "${REPO_ROOT}/os/pop-os/iisu-account-local.desktop" \
+  "${REPO_ROOT}/os/pop-os/iisu-account-iisu.desktop" \
+  "${REPO_ROOT}/os/pop-os/iisu-files-open.desktop" \
+  "${APPLICATIONS_DIR}/"
+
+cat >"${APPLICATIONS_DIR}/iisu-os-handler.desktop" <<'EOF'
+[Desktop Entry]
+Name=iiSU OS Actions
+Comment=Handle iisu:// links for accounts, cloud storage, and files
+Exec=/usr/local/bin/iisu-actions %u
+Terminal=false
+Type=Application
+NoDisplay=true
+MimeType=x-scheme-handler/iisu;
+EOF
+
+if [[ -z "${STAGE_ROOT}" ]]; then
+  update-desktop-database "${APPLICATIONS_DIR}" >/dev/null 2>&1 || true
+  xdg-mime default iisu-os-handler.desktop x-scheme-handler/iisu 2>/dev/null || true
+fi
 
 install -d "${SYSTEMD_GETTY_DIR}"
 cat >"${SYSTEMD_GETTY_DIR}/iisu-os-autologin.conf" <<EOF

@@ -10,6 +10,10 @@ xinit
 openbox
 chromium
 lxpolkit
+mono-runtime
+mono-utils
+libmono-system-windows-forms4.0-cil
+msitools
 wine
 wine64
 pulseaudio
@@ -23,3 +27,6 @@ unzip
 ca-certificates
 fonts-dejavu
 fonts-noto-color-emoji
+rclone
+libnotify-bin
+gvfs-backends

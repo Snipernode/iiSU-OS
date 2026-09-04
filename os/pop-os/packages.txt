@@ -6,6 +6,10 @@ curl
 flatpak
 libvulkan1
 vulkan-tools
+mono-runtime
+mono-utils
+libmono-system-windows-forms4.0-cil
+msitools
 wine
 wine64
 wine32
@@ -29,3 +33,7 @@ openbox
 xinit
 dbus-x11
 lxpolkit
+cosmic-files
+rclone
+libnotify-bin
+gvfs-backends

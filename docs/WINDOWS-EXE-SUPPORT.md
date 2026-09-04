@@ -1,6 +1,7 @@
 # Windows EXE Support
 
 This branch supports Windows payloads through a layered compatibility model.
+For managed binaries it avoids Wine entirely.
 
 The main launcher is:
 
@@ -8,7 +9,19 @@ The main launcher is:
 /usr/local/bin/iisu-run-windows-app /path/to/program.exe
 ```
 
-The wrapper uses this Wine prefix by default:
+## Native .NET First, Wine As Fallback
+
+The wrapper checks each payload and runs it with the least heavyweight option:
+
+- **Managed .NET assemblies** (`.exe` / `.dll` with a CLI manifest) are executed
+  **natively with Mono**. No Wine process is spawned, no Windows compatibility
+  process runs, and no Windows-update bloatware is ever pulled in.
+- **`.msi` packages** are first extracted with `msiextract`; if the entry
+  payload is a managed assembly it is run natively. Otherwise Wine's
+  `msiexec /i` is used for full MSI install semantics.
+- **True Win32 / WPF payloads**, `.bat`, `.cmd`, and `.com` fall back to Wine.
+
+The Wine fallback uses this prefix by default:
 
 ```text
 ~/.local/share/iisu-os/wineprefix
@@ -19,12 +32,11 @@ Set `IISU_WINEPREFIX` to use a different prefix.
 ## What The Wrapper Handles
 
 - `.exe`
+- `.dll`
+- `.msi`
 - `.bat`
 - `.cmd`
 - `.com`
-- `.msi`
-
-`.msi` files are launched with `msiexec /i`.
 
 ## What It Does Not Pretend To Support
 
@@ -39,6 +51,8 @@ Those classes should go to the Windows VM fallback instead.
 
 The full host setup includes:
 
+- Mono runtime, utils, and WinForms (native .NET execution)
+- msitools (native MSI extraction and table inspection)
 - Wine and Winetricks
 - Wine32 where the host release makes it available
 - Bottles
@@ -46,11 +60,3 @@ The full host setup includes:
 - Steam
 - Lutris
 - KVM/libvirt/OVMF for the Windows VM path
-
-## Important Constraint
-
-This is not native Linux execution of Windows programs.
-
-It is a compatibility stack plus a Windows fallback path. That is the practical
-way to target broad Windows 10 and newer application coverage on a Linux host
-without making false promises about unsupported software classes.

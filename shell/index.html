@@ -23,16 +23,16 @@
       <section class="hero-card" aria-label="Featured item">
         <div>
           <p class="eyebrow">Featured</p>
-          <h2>Pop host ready, Windows stack included.</h2>
+          <h2>Pop ISO ready, iiSU overlay included.</h2>
           <p>
-            This branch installs the iiSU shell on top of Pop!_OS and wires in
-            Wine, Bottles, and the Windows VM fallback on the same host.
+            This branch remasters a Pop!_OS ISO so the live session already
+            includes iiSU setup and preview launchers.
           </p>
         </div>
-        <button class="primary-action" type="button" id="hero-action">View Setup Help</button>
+        <button class="primary-action" type="button" id="hero-action">View ISO Help</button>
       </section>
 
-      <nav class="tile-grid" aria-label="Main menu">
+<nav class="tile-grid" aria-label="Main menu">
         <button class="tile is-active" type="button" data-panel="library">
           <span class="tile-icon">01</span>
           <span>Library</span>
@@ -47,10 +47,18 @@
         </button>
         <button class="tile" type="button" data-panel="setup">
           <span class="tile-icon">04</span>
-          <span>Setup</span>
+          <span>ISO</span>
+        </button>
+        <button class="tile" type="button" data-panel="accounts">
+          <span class="tile-icon">05</span>
+          <span>Accounts</span>
+        </button>
+        <button class="tile" type="button" data-panel="files">
+          <span class="tile-icon">06</span>
+          <span>Files</span>
         </button>
         <button class="tile" type="button" data-panel="settings">
-          <span class="tile-icon">05</span>
+          <span class="tile-icon">07</span>
           <span>Settings</span>
         </button>
       </nav>
@@ -61,9 +69,36 @@
         <p id="panel-body">
           The first real service will scan local folders and generate a library index.
         </p>
+        <a id="update-link" href="#" hidden>Open release page</a>
       </section>
+
+      <section class="panel account-panel" id="account-panel" aria-live="polite" hidden>
+        <p class="eyebrow">Account types</p>
+        <h2>Add an account.</h2>
+        <p>
+          Link a Microsoft, Google, Apple, local, or iiSU account. Every online
+          sign-in opens in your browser and iiSU OS never sees your password.
+          Local accounts are real Linux users created on this system.
+        </p>
+        <div class="account-options" id="account-options"></div>
+        <p class="update-notice" id="account-status"></p>
+      </section>
+
+      <section class="panel account-panel" id="files-panel" aria-live="polite" hidden>
+        <p class="eyebrow">Files</p>
+        <h2>Open the file system.</h2>
+        <p>
+          Launch COSMIC Files to browse local storage, or connect a linked cloud
+          account so its drive appears in the file system.
+        </p>
+        <div class="account-options" id="files-options"></div>
+        <p class="update-notice" id="files-status"></p>
+      </section>
+
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
     </main>
 
+    <script src="./config.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

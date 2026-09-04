@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Google Account
+Comment=Link a Google account to iiSU OS
+Exec=/usr/local/bin/iisu-account-ui iisu://accounts/add/google
+Terminal=true
+Type=Application
+Categories=System;

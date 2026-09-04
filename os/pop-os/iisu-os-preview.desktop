@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=iiSU OS Preview
+Comment=Preview the iiSU shell in the default browser
+Exec=xdg-open file:///opt/iisu-os/shell/index.html
+Terminal=false
+Type=Application
+Categories=Game;

@@ -1,14 +1,15 @@
 # Pop!_OS Host Setup
 
-This branch is designed to stand on its own as a Pop!_OS host install path.
+This file documents the embedded host setup path used by the remastered Pop!_OS
+ISO.
 
-The main entry point is:
+The live ISO and the installed system can run:
 
 ```bash
-sudo bash scripts/setup-popos-host.sh
+sudo /usr/local/bin/iisu-setup-pop-host
 ```
 
-That script runs two layers:
+That wrapper runs:
 
 1. [os/pop-os/install-popos-compat.sh](../os/pop-os/install-popos-compat.sh)
 2. [os/pop-os/install-iisu-pop-shell.sh](../os/pop-os/install-iisu-pop-shell.sh)
@@ -29,8 +30,3 @@ That script runs two layers:
 - The session script prefers a local Chromium-family browser, then falls back to the Flathub Chromium app ID `org.chromium.Chromium`.
 - The Windows wrapper handles `.exe`, `.bat`, `.cmd`, `.com`, and `.msi`.
 - `AppX` and `MSIX` payloads are intentionally redirected to the Windows VM fallback.
-
-## Legacy Files
-
-The older Debian live-media files still exist under `os/debian` for reference,
-but they are not the default path for this branch.

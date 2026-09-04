@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Apple ID
+Comment=Link your Apple ID to iiSU OS
+Exec=/usr/local/bin/iisu-account-ui iisu://accounts/add/apple
+Terminal=true
+Type=Application
+Categories=System;

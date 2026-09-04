@@ -1,0 +1,7 @@
+window.IISU_CONFIG = {
+  repo: "Snipernode/iiSU-OS",
+  branch: "popos-windows-compat",
+  installed: "__IISU_VERSION__",
+  installedLocation: "__IISU_INSTALLED_AT__",
+  catalogUrl: "https://raw.githubusercontent.com/Snipernode/iiSU-OS/popos-windows-compat/updates/catalog.json"
+};

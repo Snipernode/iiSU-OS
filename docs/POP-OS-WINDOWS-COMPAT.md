@@ -6,6 +6,7 @@ live-image flow.
 The goal is not to pretend Linux can run every Windows 10 and newer workload
 directly. That claim is not defensible. The actual target is:
 
+- Run managed .NET payloads natively with Mono so no Wine process is involved.
 - Run as many normal Windows desktop applications and games as possible through
   Wine, Wine32, Proton-adjacent launchers, and Bottles.
 - Keep a clean launcher path for local `.exe` and `.msi` payloads.
@@ -14,10 +15,19 @@ directly. That claim is not defensible. The actual target is:
 
 ## Compatibility Model
 
+Tier 0: Native .NET execution
+
+- `mono-runtime`, `mono-utils`, `libmono-system-windows-forms4.0-cil`
+- `msitools` (`msiextract`) for native MSI inspection and extraction
+- `iisu-run-windows-app` automatically runs managed `.exe`/`.dll` directly with
+  Mono, skipping Wine entirely for non-WPF managed assemblies
+- No Windows-update bloatware, no Wine server, and a minimal RAM footprint
+
 Tier 1: Wine-first local execution
 
 - `wine`, `wine64`, `wine32`, and `winetricks`
 - `iisu-run-windows-app` wrapper for local `.exe` and `.msi`
+- WPF (Mono-unsupported) and true Win32 binaries still route through Wine
 - Best fit for ordinary desktop tools, launchers, indie games, and older
   commercial software
 
@@ -63,9 +73,13 @@ The setup path:
 
 The branch includes [os/pop-os/iisu-run-windows-app.sh](../os/pop-os/iisu-run-windows-app.sh).
 
-- `.exe`, `.bat`, `.cmd`, and `.com` files route through Wine
-- `.msi` files route through `msiexec`
+- `.exe` and `.dll` are checked for a CLI manifest first; managed non-WPF
+  assemblies run natively with Mono
+- `.msi` files are extracted with `msiextract` first; full install semantics fall
+  back to `wine msiexec /i`
+- `.bat`, `.cmd`, and `.com` files route through Wine
 - `.appx` and `.msix` payloads are rejected and redirected to the Windows VM path
 
 That split is intentional. It avoids pretending unsupported Windows package
-types can be launched cleanly on Linux.
+types can be launched cleanly on Linux while keeping managed payloads out of
+Wine entirely.

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Microsoft Account
+Comment=Link a Microsoft account to iiSU OS
+Exec=/usr/local/bin/iisu-account-ui iisu://accounts/add/microsoft
+Terminal=true
+Type=Application
+Categories=System;

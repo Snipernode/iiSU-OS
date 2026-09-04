@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Local Account
+Comment=Create a local Linux account on iiSU OS
+Exec=pkexec bash -c "iisu-account-ui iisu://accounts/add/local"
+Terminal=true
+Type=Application
+Categories=System;

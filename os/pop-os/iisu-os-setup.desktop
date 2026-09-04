@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=iiSU OS Setup
+Comment=Install the iiSU shell and compatibility stack on Pop!_OS
+Exec=pkexec /usr/local/bin/iisu-setup-pop-host
+Terminal=true
+Type=Application
+Categories=System;

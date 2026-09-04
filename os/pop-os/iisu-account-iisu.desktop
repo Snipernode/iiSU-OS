@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=iiSU Account
+Comment=Link your iiSU community account
+Exec=/usr/local/bin/iisu-account-ui iisu://accounts/add/iisu
+Terminal=true
+Type=Application
+Categories=System;

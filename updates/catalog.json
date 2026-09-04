@@ -1,0 +1,10 @@
+{
+  "catalogVersion": 1,
+  "generatedAt": "2026-09-04T00:00:00Z",
+  "artifacts": {
+    "system": {
+      "version": "2026-06-19-ad01337",
+      "releasePageUrl": "https://github.com/Snipernode/iiSU-OS/releases"
+    }
+  }
+}
