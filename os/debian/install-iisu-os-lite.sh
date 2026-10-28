@@ -25,6 +25,13 @@ fi
 INSTALL_DIR="$(target_path /opt/iisu-os)"
 SESSION_BIN="$(target_path /usr/local/bin/iisu-os-session)"
 EXE_RUNNER_BIN="$(target_path /usr/local/bin/iisu-run-exe)"
+LAUNCH_BIN="$(target_path /usr/local/bin/iisu-launch)"
+INSTALL_PKG_BIN="$(target_path /usr/local/bin/iisu-install)"
+LIBRARY_BIN="$(target_path /usr/local/bin/iisu-library)"
+PERSIST_BIN="$(target_path /usr/local/bin/iisu-prepare-persistence)"
+LIBRARY_UNIT="$(target_path /etc/systemd/system/iisu-library.service)"
+BACKEND_DIR="$(target_path /usr/lib/iisu/backends)"
+INDEX_DIR="$(target_path /var/lib/iisu)"
 XSESSION_DIR="$(target_path /usr/share/xsessions)"
 SYSTEMD_GETTY_DIR="$(target_path /etc/systemd/system/getty@tty1.service.d)"
 HOME_DIR="$(target_path "/home/${IISU_USER}")"
@@ -45,6 +52,17 @@ cp -R "${REPO_ROOT}/shell/." "${INSTALL_DIR}/shell/"
 install -d "$(dirname "${SESSION_BIN}")"
 install -m 0755 "${REPO_ROOT}/os/debian/iisu-os-session.sh" "${SESSION_BIN}"
 install -m 0755 "${REPO_ROOT}/os/debian/iisu-run-exe.sh" "${EXE_RUNNER_BIN}"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-launch.sh" "${LAUNCH_BIN}"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-install.sh" "${INSTALL_PKG_BIN}"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-library.sh" "${LIBRARY_BIN}"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-prepare-persistence.sh" "${PERSIST_BIN}"
+install -d "$(dirname "${LIBRARY_UNIT}")"
+install -m 0644 "${REPO_ROOT}/os/debian/iisu-library.service" "${LIBRARY_UNIT}"
+install -d "${BACKEND_DIR}"
+for backend in "${REPO_ROOT}"/os/debian/backends/*; do
+  install -m 0755 "${backend}" "${BACKEND_DIR}/$(basename "${backend}")"
+done
+install -d "${INDEX_DIR}"
 install -d "${XSESSION_DIR}"
 install -m 0644 "${REPO_ROOT}/os/debian/iisu-os.desktop" "${XSESSION_DIR}/iisu-os.desktop"
 
@@ -65,6 +83,7 @@ if [[ -z "${STAGE_ROOT}" ]]; then
   chown "${IISU_USER}:${IISU_USER}" "${PROFILE_FILE}"
   systemctl daemon-reload
   systemctl enable getty@tty1.service
+  systemctl enable iisu-library.service
   echo "iiSU OS Lite installed. Reboot to start the kiosk shell."
 else
   echo "iiSU OS Lite staged at ${STAGE_ROOT}."

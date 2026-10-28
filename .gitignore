@@ -31,6 +31,11 @@ artifacts/
 *.vdi
 *.vmdk
 
+# Generated Win32 test fixtures. Regenerate with
+#   python3 win32/tools/make-test-pe.py --outdir win32/fixtures --verify
+win32/fixtures/
+win32/build/
+
 # Package/dependency folders
 node_modules/
 vendor/

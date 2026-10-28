@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Backend: native Linux formats. AppImage, shell scripts, bare executables.
+set -euo pipefail
+
+EX_NOEXEC=77
+
+target="$1"
+shift
+
+if [[ ! -x "${target}" ]]; then
+  chmod +x "${target}" 2>/dev/null || {
+    printf 'native: not executable and could not make it so: %s\n' "${target}" >&2
+    exit "${EX_NOEXEC}"
+  }
+fi
+
+case "${target}" in
+  *.sh|*.run)
+    exec /bin/sh "${target}" "$@"
+    ;;
+  *)
+    exec "${target}" "$@"
+    ;;
+esac

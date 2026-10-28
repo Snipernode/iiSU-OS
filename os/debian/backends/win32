@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Backend: native Win32 layer.
+#
+# A placeholder until the Win32 runtime lands. When it exists, this picks the
+# runtime matching the PE machine type and execs it inside the current display.
+set -euo pipefail
+
+EX_NOFILE=66
+EX_NOIMPL=69
+
+target="$1"
+shift
+
+if [[ ! -f "${target}" ]]; then
+  printf 'win32: no such file: %s\n' "${target}" >&2
+  exit "${EX_NOFILE}"
+fi
+
+printf 'win32: the native Win32 layer is not built yet.\n' >&2
+printf 'win32: M0 of docs/NATIVE-WIN32-LAYER.md has not been implemented.\n' >&2
+exit "${EX_NOIMPL}"

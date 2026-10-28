@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Backend: Flatpak references.
+set -euo pipefail
+
+EX_NOFILE=66
+EX_NOFLATPAK=69
+
+target="$1"
+shift
+
+if [[ ! -f "${target}" ]]; then
+  printf 'flatpak: no such file: %s\n' "${target}" >&2
+  exit "${EX_NOFILE}"
+fi
+
+if ! command -v flatpak >/dev/null 2>&1; then
+  printf 'flatpak: flatpak is not installed on this image.\n' >&2
+  exit "${EX_NOFLATPAK}"
+fi
+
+exec flatpak run --bundle "${target}" "$@"

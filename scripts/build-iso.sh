@@ -103,6 +103,24 @@ install -m 0755 "${REPO_ROOT}/os/debian/iisu-os-session.sh" \
   "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-os-session"
 install -m 0755 "${REPO_ROOT}/os/debian/iisu-run-exe.sh" \
   "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-run-exe"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-launch.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-launch"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-install.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-install"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-library.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-library"
+install -m 0755 "${REPO_ROOT}/os/debian/iisu-prepare-persistence.sh" \
+  "${BUILD_ROOT}/config/includes.chroot/usr/local/bin/iisu-prepare-persistence"
+
+install -d "${BUILD_ROOT}/config/includes.chroot/etc/systemd/system"
+install -m 0644 "${REPO_ROOT}/os/debian/iisu-library.service" \
+  "${BUILD_ROOT}/config/includes.chroot/etc/systemd/system/iisu-library.service"
+
+install -d "${BUILD_ROOT}/config/includes.chroot/usr/lib/iisu/backends"
+for backend in "${REPO_ROOT}"/os/debian/backends/*; do
+  install -m 0755 "${backend}" \
+    "${BUILD_ROOT}/config/includes.chroot/usr/lib/iisu/backends/$(basename "${backend}")"
+done
 
 find "${BUILD_ROOT}/auto" -type f -exec chmod 0755 {} +
 find "${BUILD_ROOT}/config/hooks" -type f -exec chmod 0755 {} +

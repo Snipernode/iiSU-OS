@@ -31,8 +31,44 @@ The first target machine is:
 
 Other x86-64 PCs may work, but this project is being shaped around lightweight hardware first.
 
-## Try It On A USB Drive
+## Supported Formats
 
+Three, through one launcher:
+
+| Format | Backend | State |
+| --- | --- | --- |
+| Linux: `.deb`, AppImage, scripts, Flatpak, Snap | `linux` | Working |
+| Windows `.exe` | `win32` | PE loader works (M0); no imports yet |
+| Android `.apk` | `android` | Not started, Full image only |
+
+Not supported, and not planned: macOS `.app` (licence and redistribution),
+`.msi` (an installer database, not a program), `.xapk` (just packaging).
+Reasoning in [Platform Scope](docs/PLATFORM-SCOPE.md).
+
+Everything routes through a single launcher, `iisu-launch`, which identifies
+files by extension.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `iisu-launch <file>` | Identify a file and run it with the matching backend |
+| `sudo iisu-install <pkg.deb>` | Install a package, then report how to launch it |
+| `iisu-library` | Rebuild the application index the shell reads |
+| `sudo iisu-prepare-persistence` | Create the writable overlay for a live USB stick |
+
+## Image Flavours
+
+Two images are planned from one source tree:
+
+- **Lite**, for the AO1-431 class target. Native formats and the Win32 backend.
+- **Full**, for 8 GB or better. Adds the Android backend.
+
+Android is Full only because an Android runtime needs more memory than the Lite
+target physically has, and cannot be resident alongside a Win32 application in
+2 GB.
+
+## Try It On A USB Drive
 Build the ISO from Windows with WSL installed:
 
 ```powershell
@@ -87,6 +123,10 @@ The current milestone is to prove that a low-end PC can boot directly into a con
 - [Image Build Notes](docs/IMAGE-BUILD.md)
 - [Rufus UEFI Test Plan](docs/RUFUS-UEFI-TEST.md)
 - [Windows EXE Support](docs/WINDOWS-EXE-SUPPORT.md)
+- [Native Win32 Compatibility Layer](docs/NATIVE-WIN32-LAYER.md)
+- [Platform Scope And Image Flavours](docs/PLATFORM-SCOPE.md)
+- [Win32 M0 Loader Design](win32/docs/M0-DESIGN.md)
+- [Persistence](docs/PERSISTENCE.md)
 - [Acer AO1-431 Hardware Notes](docs/HARDWARE-AO1-431.md)
 - [Legal Notice](docs/LEGAL-NOTICE.md)
 - [Roadmap](docs/ROADMAP.md)

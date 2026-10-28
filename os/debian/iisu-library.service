@@ -1,0 +1,16 @@
+[Unit]
+Description=Refresh the iiSU OS application library index
+Documentation=file:///opt/iisu-os/docs/PLATFORM-SCOPE.md
+After=local-fs.target systemd-remount-fs.service
+Wants=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/iisu-library
+
+# Deliberately plain. The index is written into /var/lib/iisu and, when a
+# persistence overlay is active, that write lands in the overlay. This runs on
+# every boot so a persisted index is never stale.
+
+[Install]
+WantedBy=multi-user.target
