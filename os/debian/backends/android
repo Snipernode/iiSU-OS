@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Backend: Android applications (.apk, .xapk, .apkm)
+#
+# Tries common Android runtime backends in order of preference:
+#   - Waydroid (container-based Android)
+#   - Anbox (legacy)
+#   - adb install + am start (if device/emulator connected)
+#   - flatpak/com.android.* runtimes if available
+set -euo pipefail
+
+EX_NOFILE=66
+EX_NOIMPL=69
+
+target="$1"
+shift
+
+if [[ ! -f "${target}" ]]; then
+  printf 'android: no such file: %s\n' "${target}" >&2
+  exit "${EX_NOFILE}"
+fi
+
+target_lower="$(printf '%s' "${target}" | tr '[:upper:]' '[:lower:]')"
+
+# Handle bundles
+if [[ "${target_lower}" == *.xapk || "${target_lower}" == *.apkm ]]; then
+  if command -v unzip >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+    # Try to extract and install split APKs if possible
+    tmpdir="$(mktemp -d)"
+    trap 'rm -rf "${tmpdir}"' EXIT
+    unzip -q "${target}" -d "${tmpdir}" 2>/dev/null || true
+    # Look for base APK
+    if [[ -f "${tmpdir}/base.apk" ]]; then
+      target="${tmpdir}/base.apk"
+    else
+      # Use first apk found
+      apk="$(find "${tmpdir}" -name '*.apk' | head -n1)"
+      if [[ -n "${apk}" ]]; then
+        target="${apk}"
+      fi
+    fi
+  elif command -v 7z >/dev/null 2>&1; then
+    tmpdir="$(mktemp -d)"
+    trap 'rm -rf "${tmpdir}"' EXIT
+    7z x -o"${tmpdir}" "${target}" >/dev/null 2>&1 || true
+    if [[ -f "${tmpdir}/base.apk" ]]; then
+      target="${tmpdir}/base.apk"
+    else
+      apk="$(find "${tmpdir}" -name '*.apk' | head -n1)"
+      [[ -n "${apk}" ]] && target="${apk}"
+    fi
+  else
+    printf 'android: .xapk/.apkm requires unzip/7z to extract\n' >&2
+    exit "${EX_NOIMPL}"
+  fi
+fi
+
+# Try Waydroid first
+if command -v waydroid >/dev/null 2>&1; then
+  # Try to install if not already installed, then launch
+  if command -v waydroid >/dev/null 2>&1; then
+    waydroid app install "${target}" >/dev/null 2>&1 || true
+    # Try to launch by package name if info is available
+    if command -v aapt >/dev/null 2>&1; then
+      pkg="$(aapt dump badging "${target}" 2>/dev/null | grep package:\ name | sed -n "s/.*name='\([^']*\)'.*/\1/p" | head -n1)"
+      if [[ -n "${pkg}" ]]; then
+        exec waydroid app launch "${pkg}"
+      fi
+    fi
+    exec waydroid app install "${target}"
+  fi
+fi
+
+# Try adb (if connected to device/emulator)
+if command -v adb >/dev/null 2>&1; then
+  if adb devices 2>/dev/null | grep -q 'device$'; then
+    adb install -r "${target}" >/dev/null 2>&1 || adb install "${target}"
+    if command -v aapt >/dev/null 2>&1; then
+      pkg="$(aapt dump badging "${target}" 2>/dev/null | grep package:\ name | sed -n "s/.*name='\([^']*\)'.*/\1/p" | head -n1)"
+      act="$(aapt dump badging "${target}" 2>/dev/null | grep launchable-activity | sed -n "s/.*name='\([^']*\)'.*/\1/p" | head -n1)"
+      if [[ -n "${pkg}" && -n "${act}" ]]; then
+        exec adb shell am start -n "${pkg}/${act}" 2>/dev/null || true
+      elif [[ -n "${pkg}" ]]; then
+        exec adb shell monkey -p "${pkg}" -c android.intent.category.LAUNCHER 1 2>/dev/null || true
+      fi
+    fi
+    exit 0
+  fi
+fi
+
+# Try Anbox
+if command -v anbox >/dev/null 2>&1; then
+  printf 'android: attempting to install/run via Anbox\n' >&2
+  exec anbox launch --package=org.anbox.appmgr --component=org.anbox.appmgr.AppViewActivity 2>/dev/null || true
+fi
+
+printf 'android: no supported Android runtime found (waydroid/anbox/adb).\n' >&2
+printf 'android: Install one of: waydroid, anbox, or connect an Android device.\n' >&2
+exit "${EX_NOIMPL}"
